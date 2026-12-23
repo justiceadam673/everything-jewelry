@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { catalogue } from "@/lib/catalogue";
 import { floors } from "@/lib/floors";
 import { onFloor, wears } from "@/lib/pieces";
 import { listed } from "@/lib/seo";
@@ -20,7 +21,8 @@ type Who = keyof typeof text;
 export const forWhom = (who: Who): Metadata => ({ ...listed(`/${who}`), title: text[who].title, description: `${text[who].intro} See the whole range at Everything Jewelry.` });
 
 /** Everything for one wearer, shelf by shelf. */
-export function ForWhom({ who }: { who: Who }) {
+export async function ForWhom({ who }: { who: Who }) {
+  const pieces = await catalogue();
   return (
     <>
       <header className="page-head band">
@@ -32,7 +34,7 @@ export function ForWhom({ who }: { who: Who }) {
       </header>
       <div className="shelves home-shelves">
         {floors.map((f) => (
-          <Shelf key={f.id} title={f.name} pieces={onFloor(f.id).filter((p) => wears(p, who))} href={`/catalogue?floor=${f.id}&for=${who}`} />
+          <Shelf key={f.id} title={f.name} pieces={onFloor(pieces, f.id).filter((p) => wears(p, who))} href={`/catalogue?floor=${f.id}&for=${who}`} />
         ))}
       </div>
     </>

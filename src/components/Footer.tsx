@@ -1,9 +1,13 @@
 import Link from "next/link";
+import { catalogue } from "@/lib/catalogue";
 import { floors } from "@/lib/floors";
 import { FloorLink } from "./Lift";
 import { Mark } from "./Mark";
 
-export function Footer() {
+export async function Footer() {
+  const pieces = await catalogue();
+  const samples = pieces.filter((p) => p.sample).length;
+  const all = samples === pieces.length;
   return (
     <footer className="foot band">
       <div className="foot-brand">
@@ -42,7 +46,7 @@ export function Footer() {
           </li>
         </ul>
       </nav>
-      <p>Sample pieces and prices.</p>
+      {samples > 0 && <p>{all ? "Sample pieces and prices." : "Pieces marked as samples only show how the store will look."}</p>}
     </footer>
   );
 }

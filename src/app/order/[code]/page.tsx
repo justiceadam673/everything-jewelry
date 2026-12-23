@@ -7,7 +7,8 @@ import { Mark } from "@/components/Mark";
 import { PaidHere } from "@/components/PaidHere";
 import { Send } from "@/components/Send";
 import { due, isPaid, orderByKey, paidSoFar, type Order } from "@/lib/orders";
-import { checkPayment, payMode } from "@/lib/pay";
+import { checkPayment } from "@/lib/pay";
+import { payMode } from "@/lib/mode";
 import { naira } from "@/lib/pieces";
 
 // The link holds the key to the order, so it must not travel to other sites.

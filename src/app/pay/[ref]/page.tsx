@@ -4,7 +4,8 @@ import { practicePay } from "@/app/actions";
 import { Mark } from "@/components/Mark";
 import { Send } from "@/components/Send";
 import { orderByKey } from "@/lib/orders";
-import { orderLink, payMode } from "@/lib/pay";
+import { orderLink } from "@/lib/pay";
+import { payMode } from "@/lib/mode";
 import { naira } from "@/lib/pieces";
 
 export const metadata: Metadata = { title: "Test payment", referrer: "no-referrer" };

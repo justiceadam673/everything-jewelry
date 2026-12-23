@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { naira, type Piece } from "@/lib/pieces";
+import { naira, soldOut, type Piece } from "@/lib/pieces";
 import { Pic } from "./Pic";
+import { usePieces } from "./Pieces";
 
 /** A lit shelf with pieces standing on it. Scrolls sideways when it is full. */
 export function Shelf({ title, pieces, href, level = 2 }: { title: string; pieces: Piece[]; href?: string; level?: 2 | 3 }) {
+  const real = usePieces().some((p) => !p.sample);
   const row = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState({ start: true, end: true });
   // A short shelf also shows its pieces in their other colours
@@ -26,6 +28,7 @@ export function Shelf({ title, pieces, href, level = 2 }: { title: string; piece
       size.disconnect();
     };
   }, []);
+  if (!pieces.length) return null;
   const slide = (way: number) => row.current?.scrollBy({ left: way * row.current.clientWidth * 0.8, behavior: "smooth" });
 
   return (
@@ -59,6 +62,8 @@ export function Shelf({ title, pieces, href, level = 2 }: { title: string; piece
                   <span>
                     {naira(p.price)}
                     {p.preorder && ", pre-order"}
+                    {soldOut(p) && ", sold out"}
+                    {p.sample && real && ", sample"}
                   </span>
                 </span>
               </Link>

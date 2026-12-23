@@ -1,9 +1,12 @@
 import "server-only";
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
-import { MongoClient, MongoServerError, type Collection } from "mongodb";
+import { MongoServerError, type Collection } from "mongodb";
+import { takeStock } from "./catalogue";
+import { db } from "./db";
+import type { FloorId } from "./floors";
 import { ARRIVED, tracks, type Track } from "./terms";
 
-export type OrderLine = { piece: string; name: string; colour: string; colourName: string; img: string; size: string | null; sizeLabel: string | null; count: number; price: number; preorder: boolean };
+export type OrderLine = { piece: string; floor?: FloorId; name: string; colour: string; colourName: string; img: string; size: string | null; sizeLabel: string | null; count: number; price: number; preorder: boolean };
 export type Customer = { name: string; email: string; phone: string; address: string; city: string; state: string; note: string };
 export type Payment = { ref: string; for: "today" | "balance"; amount: number; by: "practice" | "paystack"; url: string; status: "waiting" | "paid" | "failed"; at: Date; paidAt?: Date };
 export type Order = {
@@ -23,6 +26,8 @@ export type Order = {
   payments: Payment[];
   stage: Partial<Record<Track, number>>;
   moves: { track: Track; to: number; at: Date }[];
+  /** Paid for, but there were not enough in stock. */
+  short?: string[];
   test: boolean;
   /** Test orders delete themselves on this date. */
   expires?: Date;
@@ -32,12 +37,9 @@ const TEST_DAYS = 60;
 const MOST_PER_HOUR = 200;
 
 let opened: Promise<Collection<Order>> | undefined;
-/** The orders collection. The database is named here, because an address without one would fall back to "test", which other sites on the cluster use. */
 function orders() {
   opened ??= (async () => {
-    // The cluster is shared, so hold few connections and let idle ones go.
-    const client = new MongoClient(process.env.MONGODB_URI!, { maxPoolSize: 5, maxIdleTimeMS: 30_000, serverSelectionTimeoutMS: 8_000 });
-    const all = client.db("everything_jewelry").collection<Order>("orders");
+    const all = (await db()).collection<Order>("orders");
     await all.createIndexes([
       { key: { attempt: 1 }, unique: true },
       { key: { "payments.ref": 1 } },
@@ -122,10 +124,20 @@ export async function openPayment(id: string, payment: Payment): Promise<Payment
 }
 /** Safe to call more than once for the same payment. A paid one never goes back. */
 export async function closePayment(ref: string, status: "paid" | "failed") {
-  await (await orders()).updateOne(
+  const all = await orders();
+  const before = await all.findOneAndUpdate(
     { payments: { $elemMatch: { ref, status: { $ne: "paid" } } } },
     { $set: { "payments.$.status": status, ...(status === "paid" && { "payments.$.paidAt": new Date() }) } },
+    { returnDocument: "before" },
   );
+  // Test orders leave the real stock alone. The first full payment takes the pieces, and only once.
+  if (!before || status !== "paid" || before.test || isPaid(before, "today") || before.payments.find((p) => p.ref === ref)?.for !== "today") return;
+  try {
+    const short = await takeStock(before.lines);
+    if (short.length) await all.updateOne({ _id: before._id }, { $set: { short } });
+  } catch (e) {
+    console.error(`Stock not taken for ${before._id}`, e); // the payment stands either way
+  }
 }
 
 /** Why this order cannot take its next step yet, or null when it can. */

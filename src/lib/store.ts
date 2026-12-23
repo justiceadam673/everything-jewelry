@@ -53,9 +53,10 @@ export const useStore = () => useSyncExternalStore(subscribe, read, () => empty)
 
 const same = (a: Line, b: Omit<Line, "count">) => a.piece === b.piece && a.colour === b.colour && a.size === b.size;
 
-export function addLine(line: Omit<Line, "count">) {
+/** `most` is how many there are to sell. */
+export function addLine(line: Omit<Line, "count">, most = MOST_OF_ONE) {
   const { bag, ...rest } = read();
-  set({ ...rest, bag: bag.some((l) => same(l, line)) ? bag.map((l) => (same(l, line) ? { ...l, count: Math.min(l.count + 1, MOST_OF_ONE) } : l)) : [...bag, { ...line, count: 1 }] });
+  set({ ...rest, bag: bag.some((l) => same(l, line)) ? bag.map((l) => (same(l, line) ? { ...l, count: Math.min(l.count + 1, MOST_OF_ONE, most) } : l)) : [...bag, { ...line, count: 1 }] });
 }
 export function setCount(line: Line, count: number) {
   const { bag, ...rest } = read();

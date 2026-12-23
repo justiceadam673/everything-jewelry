@@ -1,4 +1,4 @@
-import { pieceOf } from "./pieces";
+import { leftOf, pieceIn, type Piece } from "./pieces";
 import type { Line } from "./store";
 
 /** Share of a pre-order piece paid up front, in percent. The rest is due when it arrives. */
@@ -15,11 +15,11 @@ export function sums(lines: { price: number; count: number; preorder?: boolean }
 }
 
 /** Bag lines joined to the catalogue. Lines for pieces that are gone drop out. */
-export const inBag = (bag: Line[]) =>
+export const inBag = (bag: Line[], pieces: Piece[]) =>
   bag.flatMap((line) => {
-    const piece = pieceOf(line.piece);
+    const piece = pieceIn(pieces, line.piece);
     const colour = piece?.colours.find((c) => c.id === line.colour);
-    return piece && colour ? [{ line, piece, colour, price: piece.price, count: line.count, preorder: piece.preorder }] : [];
+    return piece && colour ? [{ line, piece, colour, price: piece.price, count: line.count, preorder: piece.preorder, left: leftOf(piece, colour.id, line.size) }] : [];
   });
 
 export const states =

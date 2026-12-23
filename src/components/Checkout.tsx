@@ -8,13 +8,14 @@ import { rememberOrder, useStore } from "@/lib/store";
 import { inBag, states, sums } from "@/lib/terms";
 import { Costs } from "./Bag";
 import { Lines } from "./Lines";
+import { usePieces } from "./Pieces";
 
 const never = () => () => {};
 
 export function Checkout({ mode }: { mode: "practice" | "test" | "live" | "closed" }) {
   const { bag } = useStore();
   const here = useSyncExternalStore(never, () => true, () => false); // the bag is only known in the browser
-  const lines = inBag(bag);
+  const lines = inBag(bag, usePieces());
   const cost = sums(lines);
   const attempt = useRef("");
   const [answer, setAnswer] = useState<Extract<Placed, { problem: string }> | null>(null);
@@ -116,7 +117,7 @@ export function Checkout({ mode }: { mode: "practice" | "test" | "live" | "close
       </div>
       <aside className="summary">
         <h2>Your order</h2>
-        <Lines lines={lines.map(({ line, piece, colour }) => ({ ...line, name: piece.name, colourName: colour.name, img: colour.img, sizeLabel: piece.sizes?.label ?? null, price: piece.price, preorder: !!piece.preorder }))} />
+        <Lines lines={lines.map(({ line, piece, colour }) => ({ ...line, floor: piece.floor, name: piece.name, colourName: colour.name, img: colour.img, sizeLabel: piece.sizes?.label ?? null, price: piece.price, preorder: !!piece.preorder }))} />
         <Costs {...cost} />
         <button type="submit" className="button gold" aria-disabled={busy}>
           {busy ? "Opening payment" : `Pay ${naira(cost.today)}`}

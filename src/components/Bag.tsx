@@ -8,6 +8,7 @@ import { addLine, setCount, toggleSaved, useStore, type Line } from "@/lib/store
 import { inBag, MOST_OF_ONE, sums } from "@/lib/terms";
 import { Mark } from "./Mark";
 import { Pic } from "./Pic";
+import { usePieces } from "./Pieces";
 
 type Bag = { drawer: RefObject<HTMLDialogElement | null>; button: RefObject<HTMLButtonElement | null> };
 const BagContext = createContext<Bag | null>(null);
@@ -62,8 +63,8 @@ export function flyToBag(from: Element | null, to: Element | null) {
 
 export function useAdd() {
   const { button } = useBag();
-  return (line: Omit<Line, "count">, picture: Element | null) => {
-    addLine(line);
+  return (line: Omit<Line, "count">, picture: Element | null, most?: number) => {
+    addLine(line, most);
     flyToBag(picture, button.current);
   };
 }
@@ -93,7 +94,7 @@ export function SaveButton({ id, name }: { id: string; name: string }) {
 
 function BagDrawer() {
   const { drawer } = useBag();
-  const lines = inBag(useStore().bag);
+  const lines = inBag(useStore().bag, usePieces());
   const cost = sums(lines);
   const close = () => drawer.current?.close();
   return (
@@ -116,7 +117,7 @@ function BagDrawer() {
         ) : (
           <>
             <ul>
-              {lines.map(({ line, piece, colour }) => (
+              {lines.map(({ line, piece, colour, left }) => (
                 <li key={`${piece.id} ${colour.id} ${line.size}`}>
                   <span className="drawer-pic" style={{ background: floorOf(piece.floor)?.wall }}>
                     <Pic img={colour.img} alt="" sizes="88px" />
@@ -131,10 +132,11 @@ function BagDrawer() {
                         −
                       </button>
                       <span>{line.count}</span>
-                      <button type="button" aria-label={`One more ${piece.name}`} disabled={line.count >= MOST_OF_ONE} onClick={() => setCount(line, line.count + 1)}>
+                      <button type="button" aria-label={`One more ${piece.name}`} disabled={line.count >= Math.min(MOST_OF_ONE, left)} onClick={() => setCount(line, line.count + 1)}>
                         +
                       </button>
                     </div>
+                    {line.count > left && <p className="need">{left < 1 ? "Sold out. Take it out to go on." : `Only ${left} left.`}</p>}
                   </div>
                   <strong>{naira(piece.price * line.count)}</strong>
                 </li>

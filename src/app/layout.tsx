@@ -4,6 +4,8 @@ import { BagProvider } from "@/components/Bag";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LiftProvider } from "@/components/Lift";
+import { PiecesProvider } from "@/components/Pieces";
+import { catalogue } from "@/lib/catalogue";
 import { site } from "@/lib/seo";
 import "./globals.css";
 
@@ -20,16 +22,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#F3F7F9" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${figtree.variable} ${marcellus.variable}`} data-scroll-behavior="smooth">
       <body>
         <LiftProvider>
-          <BagProvider>
-            <Header />
-            <main>{children}</main>
-            <Footer />
-          </BagProvider>
+          <PiecesProvider pieces={await catalogue()}>
+            <BagProvider>
+              <Header />
+              <main>{children}</main>
+              <Footer />
+            </BagProvider>
+          </PiecesProvider>
         </LiftProvider>
       </body>
     </html>

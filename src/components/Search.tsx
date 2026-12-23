@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { find } from "@/lib/find";
 import { naira } from "@/lib/pieces";
 import { Pic } from "./Pic";
+import { usePieces } from "./Pieces";
 
 export function Search() {
   const box = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState("");
   const router = useRouter();
-  const hits = useMemo(() => (text.trim() ? find(text) : []), [text]);
+  const pieces = usePieces();
+  const hits = useMemo(() => (text.trim() ? find(text, pieces) : []), [text, pieces]);
   const close = () => box.current?.close();
   return (
     <>

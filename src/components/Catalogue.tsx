@@ -5,6 +5,7 @@ import { floorOf, floors } from "@/lib/floors";
 import { families, find } from "@/lib/find";
 import { wears } from "@/lib/pieces";
 import { PieceCard } from "./PieceCard";
+import { usePieces } from "./Pieces";
 
 const prices = [
   { id: "150", name: "Under ₦150,000", from: 0, to: 150_000 },
@@ -19,6 +20,7 @@ export function CatalogueFromLink() {
 
 /** The catalogue as the link asks for it. With no params it is the whole store, which is also what search engines read. */
 export function Catalogue({ params }: { params?: URLSearchParams }) {
+  const pieces = usePieces();
   const get = (k: string) => params?.get(k) ?? null;
   const set = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -35,7 +37,7 @@ export function Catalogue({ params }: { params?: URLSearchParams }) {
   const q = get("q") ?? "";
   const order = get("order");
 
-  const hits = find(q).flatMap(({ piece, colour }) => {
+  const hits = find(q, pieces).flatMap(({ piece, colour }) => {
     if (floor && piece.floor !== floor.id) return [];
     if (shelf && piece.shelf !== shelf.id) return [];
     if (!wears(piece, who) || (soon && !piece.preorder)) return [];
