@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Crown } from "@/components/Crown";
+import { Facts } from "@/components/Facts";
 import { Gem } from "@/components/Gem";
 import { Hall } from "@/components/Hall";
 import { ImportDesk } from "@/components/ImportDesk";
@@ -31,7 +32,7 @@ const about = {
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
+      <Facts data={about} />
       <section className="hero">
         <div className="hero-title">
           <h1>Worth more than diamond itself</h1>
@@ -68,8 +69,8 @@ export default function Home() {
         </ul>
       </section>
       <div className="shelves home-shelves">
-        <Shelf title="For her" pieces={mixed(12, (p) => p.for === "women")} href="/catalogue?for=women" />
-        <Shelf title="For him" pieces={mixed(12, (p) => p.for === "men")} href="/catalogue?for=men" />
+        <Shelf title="For her" pieces={mixed(12, (p) => p.for === "women")} href="/women" />
+        <Shelf title="For him" pieces={mixed(12, (p) => p.for === "men")} href="/men" />
       </div>
       <Preorder />
       <ImportDesk />

@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
+import { Facts } from "@/components/Facts";
 import { Gem } from "@/components/Gem";
+import { Guide } from "@/components/Guide";
 import { FloorLink } from "@/components/Lift";
 import { Pic } from "@/components/Pic";
 import { Shelf } from "@/components/Shelf";
 import { Stage } from "@/components/Stage";
 import { floorOf, floors } from "@/lib/floors";
 import { onFloor } from "@/lib/pieces";
-import { listed } from "@/lib/seo";
+import { listed, trail } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => floors.map((f) => ({ id: f.id }));
@@ -27,6 +29,7 @@ export default async function FloorPage({ params }: PageProps<"/floor/[id]">) {
   const near = [floors[floor.level], floors[floor.level - 2]].filter(Boolean);
   return (
     <div className="floor" data-floor={floor.id} style={{ "--wall": floor.wall, "--deep": floor.deep, "--stone": floor.stone, "--glow": floor.glow, "--on": floor.ink } as CSSProperties}>
+      <Facts data={trail(["Everything Jewelry", "/"], [floor.name, `/floor/${floor.id}`])} />
       <Stage floor={floor} className="floor-stage">
         <Gem floor={floor} live />
         <div className="floor-title band">
@@ -45,6 +48,7 @@ export default async function FloorPage({ params }: PageProps<"/floor/[id]">) {
           <Shelf key={s.id} title={s.name} pieces={pieces.filter((p) => p.shelf === s.id)} href={`/catalogue?floor=${floor.id}&shelf=${s.id}`} />
         ))}
       </div>
+      <Guide floor={floor.id} />
       <nav className="next-floors" aria-label="Other floors">
         {near.map((f) => (
           <FloorLink key={f.id} id={f.id} style={{ "--wall": f.wall, "--deep": f.deep, "--on": f.ink } as CSSProperties}>

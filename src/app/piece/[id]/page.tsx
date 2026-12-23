@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
+import { Facts } from "@/components/Facts";
 import { PieceFromLink, PieceView } from "@/components/PieceView";
 import { Shelf } from "@/components/Shelf";
 import { floorOf } from "@/lib/floors";
 import { mixed, onFloor, pieceOf, pieces, wears } from "@/lib/pieces";
-import { listed, listPieces } from "@/lib/seo";
+import { listed, listPieces, site, trail } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => pieces.map((p) => ({ id: p.id }));
@@ -26,6 +27,21 @@ export default async function PiecePage({ params }: PageProps<"/piece/[id]">) {
   const goes = mixed(8, (p) => p.floor !== floor.id && wears(p, wearer) && p.colours.some((c) => c.id === piece.colours[0].id));
   return (
     <div style={{ "--wall": floor.wall, "--deep": floor.deep, "--stone": floor.stone, "--glow": floor.glow, "--on": floor.ink } as CSSProperties}>
+      {listPieces && (
+        <>
+          <Facts data={trail(["Everything Jewelry", "/"], [floor.name, `/floor/${floor.id}`], [piece.name, `/piece/${piece.id}`])} />
+          <Facts
+            data={{
+              "@context": "https://schema.org",
+              "@type": "Product",
+              name: piece.name,
+              description: piece.detail,
+              image: piece.colours.map((c) => `${site}/pieces/${c.img}.webp`),
+              offers: { "@type": "Offer", url: `${site}/piece/${piece.id}`, price: piece.price, priceCurrency: "NGN", availability: `https://schema.org/${piece.preorder ? "PreOrder" : "InStock"}` },
+            }}
+          />
+        </>
+      )}
       <Suspense fallback={<PieceView id={id} asked={null} />}>
         <PieceFromLink id={id} />
       </Suspense>
