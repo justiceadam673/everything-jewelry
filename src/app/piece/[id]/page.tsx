@@ -5,13 +5,14 @@ import { PieceFromLink, PieceView } from "@/components/PieceView";
 import { Shelf } from "@/components/Shelf";
 import { floorOf } from "@/lib/floors";
 import { mixed, onFloor, pieceOf, pieces, wears } from "@/lib/pieces";
+import { listed, listPieces } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => pieces.map((p) => ({ id: p.id }));
 
 export async function generateMetadata({ params }: PageProps<"/piece/[id]">): Promise<Metadata> {
   const piece = pieceOf((await params).id);
-  return { title: piece?.name, description: piece?.detail };
+  return { ...(listPieces && piece ? listed(`/piece/${piece.id}`) : {}), title: piece?.name, description: piece?.detail };
 }
 
 export default async function PiecePage({ params }: PageProps<"/piece/[id]">) {

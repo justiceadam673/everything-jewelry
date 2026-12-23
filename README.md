@@ -36,4 +36,8 @@ To add a piece, add a line in `pieces.ts` and its two pictures. Pictures are squ
 
 Orders made in practice or test mode are marked as tests and delete themselves after 60 days. Emails to customers are not connected yet.
 
-Import quotes are not connected yet, and the site asks search engines not to list it until launch (`robots` in `src/app/layout.tsx`).
+Import quotes are not connected yet.
+
+## Search engines
+
+`src/lib/seo.ts` holds the site's address and decides what search engines may list. A page is listed only if its metadata uses `listed()`. Pages for single pieces stay out of search while they are samples: set `listPieces` to `true` once `pieces.ts` holds the real catalogue.
