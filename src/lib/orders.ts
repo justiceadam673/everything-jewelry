@@ -32,12 +32,12 @@ const TEST_DAYS = 60;
 const MOST_PER_HOUR = 200;
 
 let opened: Promise<Collection<Order>> | undefined;
-/** The orders collection, in the database named in MONGODB_URI. */
+/** The orders collection. The database is named here, because an address without one would fall back to "test", which other sites on the cluster use. */
 function orders() {
   opened ??= (async () => {
     // The cluster is shared, so hold few connections and let idle ones go.
     const client = new MongoClient(process.env.MONGODB_URI!, { maxPoolSize: 5, maxIdleTimeMS: 30_000, serverSelectionTimeoutMS: 8_000 });
-    const all = client.db().collection<Order>("orders");
+    const all = client.db("everything_jewelry").collection<Order>("orders");
     await all.createIndexes([
       { key: { attempt: 1 }, unique: true },
       { key: { "payments.ref": 1 } },

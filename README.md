@@ -28,7 +28,7 @@ To add a piece, add a line in `pieces.ts` and its two pictures. Pictures are squ
 
 | Variable | What it does |
 | --- | --- |
-| `MONGODB_URI` | Where orders are kept, with the database name in the path. Checkout stays closed without it. |
+| `MONGODB_URI` | The MongoDB address. Orders always go in the `everything_jewelry` database. Checkout stays closed without it. |
 | `DESK_PASSCODE` | Opens `/desk`. Changing it signs everyone out. |
 | `PAYSTACK_SECRET_KEY` | Without it, a practice page stands in for the card page. A `sk_test_` key uses Paystack's test mode. |
 | `PAYSTACK_WEBHOOK_SECRET` | The `whsec_` secret from Paystack. Point the webhook at `/api/paystack`. |
