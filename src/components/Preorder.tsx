@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DEPOSIT } from "@/lib/terms";
 import { Glint } from "./Crown";
 import { Mark } from "./Mark";
 
 const steps = [
-  ["Reserve your piece", "Choose it, pick your size and hold it with a deposit."],
+  ["Reserve your piece", `Choose it, pick your size and hold it with a ${DEPOSIT}% deposit.`],
   ["Follow it to you", "See when it is made, shipped and cleared."],
   ["Pay the balance", "Settle the rest when it arrives, then we deliver."],
 ];

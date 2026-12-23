@@ -37,6 +37,9 @@ export function Footer() {
           <li>
             <Link href="/saved">Saved</Link>
           </li>
+          <li>
+            <Link href="/order">Your orders</Link>
+          </li>
         </ul>
       </nav>
       <p>Sample pieces and prices.</p>

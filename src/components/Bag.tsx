@@ -3,8 +3,9 @@
 import { createContext, use, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { floorOf } from "@/lib/floors";
-import { naira, pieceOf } from "@/lib/pieces";
+import { naira } from "@/lib/pieces";
 import { addLine, setCount, toggleSaved, useStore, type Line } from "@/lib/store";
+import { inBag, MOST_OF_ONE, sums } from "@/lib/terms";
 import { Mark } from "./Mark";
 import { Pic } from "./Pic";
 
@@ -92,11 +93,8 @@ export function SaveButton({ id, name }: { id: string; name: string }) {
 
 function BagDrawer() {
   const { drawer } = useBag();
-  const lines = useStore().bag.flatMap((line) => {
-    const piece = pieceOf(line.piece);
-    const colour = piece?.colours.find((c) => c.id === line.colour);
-    return piece && colour ? [{ line, piece, colour }] : [];
-  });
+  const lines = inBag(useStore().bag);
+  const cost = sums(lines);
   const close = () => drawer.current?.close();
   return (
     <dialog ref={drawer} className="drawer" aria-labelledby="bag-title" onClick={(e) => e.target === e.currentTarget && close()}>
@@ -133,7 +131,7 @@ function BagDrawer() {
                         −
                       </button>
                       <span>{line.count}</span>
-                      <button type="button" aria-label={`One more ${piece.name}`} onClick={() => setCount(line, line.count + 1)}>
+                      <button type="button" aria-label={`One more ${piece.name}`} disabled={line.count >= MOST_OF_ONE} onClick={() => setCount(line, line.count + 1)}>
                         +
                       </button>
                     </div>
@@ -143,15 +141,31 @@ function BagDrawer() {
               ))}
             </ul>
             <div className="drawer-foot">
-              <p className="drawer-total">
-                <span>Total</span>
-                <strong>{naira(lines.reduce((sum, { line, piece }) => sum + piece.price * line.count, 0))}</strong>
-              </p>
-              <p className="note">Checkout is not open yet. Your bag is kept in this browser until it is.</p>
+              <Costs {...cost} />
+              <Link href="/checkout" className="button gold" onClick={close}>
+                Check out
+              </Link>
             </div>
           </>
         )}
       </div>
     </dialog>
+  );
+}
+
+export function Costs({ total, today, later }: { total: number; today: number; later: number }) {
+  return (
+    <dl className="costs">
+      {later > 0 && (
+        <>
+          <dt>Total</dt>
+          <dd>{naira(total)}</dd>
+          <dt>Due when pre-orders arrive</dt>
+          <dd>{naira(later)}</dd>
+        </>
+      )}
+      <dt className="costs-now">Pay today</dt>
+      <dd className="costs-now">{naira(today)}</dd>
+    </dl>
   );
 }
