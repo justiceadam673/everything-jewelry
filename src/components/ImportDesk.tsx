@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { storeFor, stores } from "@/lib/stores";
 
-export function ImportDesk() {
+export function ImportDesk({ title: Title = "h2" }: { title?: "h1" | "h2" }) {
   const [link, setLink] = useState("");
   const [asked, setAsked] = useState(false);
   const store = storeFor(link);
@@ -20,7 +20,7 @@ export function ImportDesk() {
 
   return (
     <section id="imports" className="imports band">
-      <h2>Found it on another store? Paste the link</h2>
+      <Title>Found it on another store? Paste the link</Title>
       <form
         noValidate
         onSubmit={(e) => {
