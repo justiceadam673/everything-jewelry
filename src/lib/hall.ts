@@ -195,7 +195,7 @@ export function buildHall({ canvas, onFloor: tellFloor, onPick, onWhite }: Optio
     const group = new THREE.Group();
     group.position.z = -i * ROOM;
     const solid = new THREE.Group(); // everything the polished floor reflects
-    const wall = new THREE.MeshStandardMaterial({ color: i === 0 ? "#86a7ba" : rich(f), roughness: 0.55, metalness: 0.05, envMapIntensity: 0.4 });
+    const wall = new THREE.MeshStandardMaterial({ color: i === 0 ? "#86a7ba" : rich(f), roughness: 1, envMapIntensity: 0.14 });
     const niches = nicheMat(i === 0 ? 0.26 : 0.36);
     trash.push(wall, niches);
     const front = new THREE.Mesh(wallGeo, wall);
@@ -233,8 +233,8 @@ export function buildHall({ canvas, onFloor: tellFloor, onPick, onWhite }: Optio
     });
     // Room behind the wall, in the next floor's colour
     const next = floors[i + 1] ?? f;
-    const sideMat = new THREE.MeshStandardMaterial({ color: rich(next), roughness: 0.7, envMapIntensity: 0.4 });
-    const topMat = new THREE.MeshStandardMaterial({ color: next.deep, roughness: 0.8, envMapIntensity: 0.4 });
+    const sideMat = new THREE.MeshStandardMaterial({ color: rich(next), roughness: 1, envMapIntensity: 0.14 });
+    const topMat = new THREE.MeshStandardMaterial({ color: next.deep, roughness: 1, envMapIntensity: 0.14 });
     trash.push(sideMat, topMat);
     for (const s of [-1, 1]) {
       const side = new THREE.Mesh(sideGeo, sideMat);
@@ -386,8 +386,8 @@ export function buildHall({ canvas, onFloor: tellFloor, onPick, onWhite }: Optio
   crown.position.set(0, 1.55, END);
   const slabEnd = new THREE.Mesh(slabGeo, streetMat);
   slabEnd.rotation.x = -Math.PI / 2;
-  slabEnd.scale.set(3, 3, 1);
-  slabEnd.position.set(0, 0, END + 1);
+  slabEnd.scale.set(3, 1.95, 1);
+  slabEnd.position.set(0, 0, END - 1.3); // starts behind the last wall
   const back = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false, toneMapped: false }));
   back.position.set(0, 4, END - 7);
   trash.push(big.geometry, big.material as THREE.Material, crownGeo, crownMat, pearlGeo, pearlMat, back.geometry, back.material as THREE.Material);
@@ -480,6 +480,7 @@ export function buildHall({ canvas, onFloor: tellFloor, onPick, onWhite }: Optio
       }
     });
     street.visible = z > DOOR + 4;
+    slabEnd.scale.x = back.scale.x = z < -(floors.length - 1) * ROOM ? 3 : 0.8; // kept behind the last wall until you are through it
     finale.visible = room >= floors.length - 3;
     crown.rotation.y = clock * 0.35;
     (big.material as THREE.ShaderMaterial).uniforms.time.value = clock;

@@ -9,6 +9,8 @@ import { Pic } from "./Pic";
 export function Shelf({ title, pieces, href, level = 2 }: { title: string; pieces: Piece[]; href?: string; level?: 2 | 3 }) {
   const row = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState({ start: true, end: true });
+  // A short shelf also shows its pieces in their other colours
+  const shown = (pieces.length < 6 ? [0, 1, 2, 3] : [0]).flatMap((k) => pieces.flatMap((piece) => (piece.colours[k] ? [{ piece, colour: piece.colours[k], first: k === 0 }] : [])));
   const Title = `h${level}` as "h2" | "h3";
 
   useEffect(() => {
@@ -48,10 +50,10 @@ export function Shelf({ title, pieces, href, level = 2 }: { title: string; piece
       </header>
       <div className="shelf-board">
         <ul ref={row} className="shelf-row">
-          {pieces.map((p, i) => (
-            <li key={p.id} style={{ "--i": Math.min(i, 7) } as CSSProperties}>
-              <Link href={`/piece/${p.id}`} className={p.hangs ? "stand hangs" : "stand"}>
-                <Pic img={p.colours[0].img} alt="" />
+          {shown.map(({ piece: p, colour, first }, i) => (
+            <li key={colour.img} style={{ "--i": Math.min(i, 7) } as CSSProperties}>
+              <Link href={`/piece/${p.id}${first ? "" : `?colour=${colour.id}`}`} className={p.hangs ? "stand hangs" : "stand"}>
+                <Pic img={colour.img} alt={first ? "" : colour.name} />
                 <span className="tag">
                   <strong>{p.name}</strong>
                   <span>

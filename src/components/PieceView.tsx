@@ -58,7 +58,7 @@ export function PieceView({ id, asked }: { id: string; asked: string | null }) {
           <legend>
             Colour: <strong>{colour.name}</strong>
           </legend>
-          <div className="swatches big">
+          <div className="swatches big" hidden={piece.colours.length < 2}>
             {piece.colours.map((c) => (
               <button
                 key={c.id}

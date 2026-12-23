@@ -37,7 +37,7 @@ export const floors: Floor[] = [
   },
   {
     id: "bags", level: 3, name: "Bags", gem: "Emerald", cut: "emerald",
-    line: "Every one closes with the crown clasp.",
+    line: "Handbags, clutches and cases, most with the crown clasp.",
     wall: "#0b4d3a", deep: "#04251b", stone: "#15936a", glow: "#93ecc6", ink: "#ffffff", star: "top-handle-emerald",
     shelves: [{ id: "handbags", name: "Handbags" }, { id: "evening", name: "Evening" }, { id: "everyday", name: "Totes and everyday" }, { id: "travel", name: "Work and travel" }],
   },
@@ -56,7 +56,7 @@ export const floors: Floor[] = [
   {
     id: "eyewear", level: 6, name: "Eyewear", gem: "Topaz", cut: "marquise",
     line: "Gold wire, deep acetate and a cat-eye set with stones.",
-    wall: "#dc8f22", deep: "#8a4c08", stone: "#f4ab35", glow: "#fff0c2", ink: "#1c1408", star: "cat-eye-ruby",
+    wall: "#975608", deep: "#552d03", stone: "#ee9f27", glow: "#fff0c2", ink: "#ffffff", star: "cat-eye-ruby",
     shelves: [{ id: "wire", name: "Gold and metal frames" }, { id: "acetate", name: "Acetate frames" }],
   },
   {
