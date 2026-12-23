@@ -9,9 +9,15 @@ npm run dev
 
 Then open http://localhost:3000.
 
+- `src/lib/floors.ts` holds the seven floors: their stone, colours and shelves.
 - `src/lib/pieces.ts` holds the catalogue. The pieces and prices in it are samples.
+- `src/lib/hall.ts` builds the 3D walk on the homepage with three.js.
+- `src/lib/store.ts` keeps the bag and saved pieces in the visitor's browser.
 - `src/lib/stores.ts` lists the stores the import box recognises.
-- `src/lib/marks.ts` holds the logo artwork.
-- `public/crown` holds the frames of the turning crown.
+- `src/lib/marks.ts` holds the logo artwork, and `src/lib/gem.ts` draws the stones.
+- `public/pieces` holds one picture for each colour of a piece, named `<piece>-<colour>.webp`, with a 320px copy in `small`.
+- `public/crown` and `public/spin` hold the frames of the crown and of the pieces that turn.
+
+To add a piece, add a line in `pieces.ts` and its two pictures. Pictures are square, with a clear background and the piece standing 10% up from the bottom edge.
 
 Checkout and import quotes are not connected yet, and the site asks search engines not to list it until launch (`robots` in `src/app/layout.tsx`).

@@ -1,90 +1,60 @@
-import Image from "next/image";
-import { Crown, Glint } from "@/components/Crown";
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { Crown } from "@/components/Crown";
+import { Gem } from "@/components/Gem";
+import { Hall } from "@/components/Hall";
 import { ImportDesk } from "@/components/ImportDesk";
-import { Mark } from "@/components/Mark";
-import { BagButton, BagDrawer, ShopGrid, ShopLink, ShopProvider } from "@/components/Shop";
-
-const steps = [
-  ["Reserve your piece", "Choose it, pick your size and hold it with a deposit."],
-  ["Follow it to you", "See when it is made, shipped and cleared."],
-  ["Pay the balance", "Settle the rest when it arrives, then we deliver."],
-];
+import { FloorLink } from "@/components/Lift";
+import { Pic } from "@/components/Pic";
+import { Preorder } from "@/components/Preorder";
+import { Shelf } from "@/components/Shelf";
+import { floors } from "@/lib/floors";
+import { mixed } from "@/lib/pieces";
 
 export default function Home() {
   return (
-    <ShopProvider>
-      <header className="top band" id="top">
-        <a href="#top" className="brand">
-          <Mark name="crownCut" motion="assemble" />
-          Everything Jewelry
-        </a>
-        <nav aria-label="Main">
-          <ShopLink filter="women">Women</ShopLink>
-          <ShopLink filter="men">Men</ShopLink>
-          <a href="#preorder">Pre-order</a>
-          <a href="#imports">Imports</a>
-        </nav>
-        <BagButton />
-      </header>
-      <main>
-        <section className="hero">
-          <div className="hero-title">
-            <h1>Worth more than diamond itself</h1>
-          </div>
-          <Crown />
-          <div className="hero-text">
-            <p>
-              Rings, chains, earrings, watches and more, for women and men. Buy what is in stock, pre-order what is coming, or have us import the
-              piece you found.
-            </p>
-            <div className="buttons">
-              <ShopLink filter="all" className="button">
-                Shop jewelry
-              </ShopLink>
-              <a href="#imports" className="button outline">
-                Import a piece
-              </a>
-            </div>
-          </div>
-        </section>
-        <ShopGrid />
-        <section id="preorder" className="preorder band">
-          <div className="jewel">
-            <Mark name="jewelRing" on="dark" className="jewel-ring" />
-            <Image src="/pieces/crownring.webp" alt="The crowned diamond seen from above, inside a turning ring of jewels" width={900} height={900} sizes="(max-width: 900px) 70vw, 420px" />
-            <Glint left={34} top={44} size={38} delay={1} />
-            <Glint left={62} top={58} size={30} delay={2.8} />
-          </div>
-          <div>
-            <h2>Pre-order before it lands</h2>
-            <ol>
-              {steps.map(([title, text]) => (
-                <li key={title}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ol>
-            <ShopLink filter="preorder" className="button gold">
-              See pre-order pieces
-            </ShopLink>
-          </div>
-        </section>
-        <ImportDesk />
-      </main>
-      <footer className="foot band">
-        <div className="foot-brand">
-          <Mark name="crownCut" on="ink" motion="fire" />
-          <p>Everything Jewelry</p>
+    <>
+      <section className="hero">
+        <div className="hero-title">
+          <h1>Worth more than diamond itself</h1>
         </div>
-        <nav aria-label="Footer">
-          <ShopLink filter="all">Shop</ShopLink>
-          <a href="#preorder">Pre-order</a>
-          <a href="#imports">Imports</a>
-          <a href="#top">Back to top</a>
-        </nav>
-      </footer>
-      <BagDrawer />
-    </ShopProvider>
+        <Crown />
+        <div className="hero-text">
+          <p>Seven floors of jewelry, shoes, bags, watches, fragrance, eyewear and leather, for women and men. Buy it, pre-order it, or have us import it.</p>
+          <div className="buttons">
+            <Link href="/catalogue" className="button">
+              Open the catalogue
+            </Link>
+            <a href="#directory" className="button outline">
+              See the floors
+            </a>
+          </div>
+        </div>
+      </section>
+      <Hall />
+      <section id="directory" className="directory">
+        <h2 className="band">Pick your floor</h2>
+        <ul>
+          {floors.map((f) => (
+            <li key={f.id} style={{ "--wall": f.wall, "--deep": f.deep, "--stone": f.stone, "--on": f.ink } as CSSProperties}>
+              <FloorLink id={f.id}>
+                <Gem floor={f} live />
+                <Pic img={f.star} alt="" sizes="(max-width: 900px) 40vw, 420px" />
+                <span className="directory-name">
+                  <span>{f.level}</span>
+                  <strong>{f.name}</strong>
+                </span>
+              </FloorLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className="shelves home-shelves">
+        <Shelf title="For her" pieces={mixed(12, (p) => p.for === "women")} href="/catalogue?for=women" />
+        <Shelf title="For him" pieces={mixed(12, (p) => p.for === "men")} href="/catalogue?for=men" />
+      </div>
+      <Preorder />
+      <ImportDesk />
+    </>
   );
 }
