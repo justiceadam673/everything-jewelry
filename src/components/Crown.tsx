@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 const FRAMES = 72; // one eighth of a turn; the crown repeats eight times, so this loops
 const W = 760;
 const H = 720;
-const src = (i: number) => `/crown/${String(i).padStart(2, "0")}.webp`;
+const src = (i: number, small = false) => `/crown/${small ? "small/" : ""}${String(i).padStart(2, "0")}.webp`;
 
 /** The crowned diamond. Turns by itself and can be dragged round. */
 export function Crown() {
@@ -84,22 +84,30 @@ export function Crown() {
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
 
-    Promise.all(
-      Array.from({ length: FRAMES }, (_, i) => {
-        const img = new Image();
-        img.src = src(i);
-        frames[i] = img;
-        return img.decode();
-      }),
-    )
-      .then(() => {
-        ready = true;
-        wake();
-      })
-      .catch(() => {}); // the still picture underneath stays in place
+    const load = () => {
+      if (stopped) return;
+      const small = el.clientWidth <= 480;
+      Promise.all(
+        Array.from({ length: FRAMES }, (_, i) => {
+          const img = new Image();
+          img.src = src(i, small);
+          frames[i] = img;
+          return img.decode();
+        }),
+      )
+        .then(() => {
+          ready = true;
+          wake();
+        })
+        .catch(() => {}); // the still picture underneath stays in place
+    };
+    // The turning frames are heavy, so let the page itself finish first
+    if (document.readyState === "complete") load();
+    else addEventListener("load", load, { once: true });
 
     return () => {
       stopped = true;
+      removeEventListener("load", load);
       cancelAnimationFrame(raf);
       seen.disconnect();
       reduce.removeEventListener("change", wake);
@@ -113,7 +121,7 @@ export function Crown() {
   return (
     <div className="crown">
       {/* eslint-disable-next-line @next/next/no-img-element -- first frame of the turntable, already sized and compressed */}
-      <img src={src(0)} width={W} height={H} fetchPriority="high" alt="A gold crown set with diamonds, resting on one large diamond" />
+      <img src={src(0)} srcSet={`${src(0, true)} 480w, ${src(0)} ${W}w`} sizes="(max-width: 900px) 90vw, 640px" width={W} height={H} fetchPriority="high" alt="A gold crown set with diamonds, resting on one large diamond" />
       <canvas ref={canvas} width={W} height={H} aria-hidden="true" />
       {[
         [24, 57, 46, 0.4],

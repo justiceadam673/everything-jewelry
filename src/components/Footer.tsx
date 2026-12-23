@@ -23,10 +23,10 @@ export function Footer() {
             <Link href="/catalogue">Catalogue</Link>
           </li>
           <li>
-            <Link href="/catalogue?for=women">Women</Link>
+            <Link href="/women">Women</Link>
           </li>
           <li>
-            <Link href="/catalogue?for=men">Men</Link>
+            <Link href="/men">Men</Link>
           </li>
           <li>
             <Link href="/pre-order">Pre-order</Link>

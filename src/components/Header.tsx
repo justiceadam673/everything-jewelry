@@ -67,8 +67,8 @@ function Links() {
   return (
     <>
       <Link href="/catalogue">Catalogue</Link>
-      <Link href="/catalogue?for=women">Women</Link>
-      <Link href="/catalogue?for=men">Men</Link>
+      <Link href="/women">Women</Link>
+      <Link href="/men">Men</Link>
       <Link href="/pre-order">Pre-order</Link>
       <Link href="/imports">Imports</Link>
     </>

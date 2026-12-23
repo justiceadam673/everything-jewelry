@@ -13,9 +13,13 @@ const prices = [
   { id: "more", name: "Over ₦1,500,000", from: 1_500_000, to: Infinity },
 ];
 
-export function Catalogue() {
-  const params = useSearchParams();
-  const get = (k: string) => params.get(k);
+export function CatalogueFromLink() {
+  return <Catalogue params={useSearchParams()} />;
+}
+
+/** The catalogue as the link asks for it. With no params it is the whole store, which is also what search engines read. */
+export function Catalogue({ params }: { params?: URLSearchParams }) {
+  const get = (k: string) => params?.get(k) ?? null;
   const set = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(changes)) if (v) next.set(k, v);
@@ -41,7 +45,7 @@ export function Catalogue() {
   });
   if (order === "low") hits.sort((a, b) => a.piece.price - b.piece.price);
   if (order === "high") hits.sort((a, b) => b.piece.price - a.piece.price);
-  const filtered = [...params.keys()].some((k) => k !== "order");
+  const filtered = [...(params?.keys() ?? [])].some((k) => k !== "order");
 
   return (
     <div className="catalogue">
@@ -85,6 +89,7 @@ export function Catalogue() {
           </button>
         )}
       </div>
+      <h2 className="sr">Pieces</h2>
       {hits.length ? (
         <ul className="cards band">
           {hits.map(({ piece, start }, i) => (
