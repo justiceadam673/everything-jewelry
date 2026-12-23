@@ -56,6 +56,7 @@ export function Header() {
         <nav aria-label="Menu">
           <Links />
           <Link href="/saved">Saved</Link>
+          <Link href="/order">Your orders</Link>
         </nav>
       </div>
     </header>

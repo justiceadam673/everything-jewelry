@@ -4,6 +4,7 @@ import { useRef, useState, ViewTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { floorOf } from "@/lib/floors";
 import { naira, pieceOf } from "@/lib/pieces";
+import { DEPOSIT, depositOf } from "@/lib/terms";
 import { SaveButton, useAdd, useBag } from "./Bag";
 import { Gem } from "./Gem";
 import { FloorLink } from "./Lift";
@@ -119,7 +120,11 @@ export function PieceView({ id, asked }: { id: string; asked: string | null }) {
             </button>
           )}
         </p>
-        {piece.preorder && <p className="note">This is a pre-order piece: a deposit holds it, and the balance is due when it arrives.</p>}
+        {piece.preorder && (
+          <p className="note">
+            Pre-order: pay a {DEPOSIT}% deposit of {naira(depositOf(piece.price))} today and {naira(piece.price - depositOf(piece.price))} when it arrives.
+          </p>
+        )}
         <p className="note">Sample piece and price.</p>
       </div>
     </div>
