@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { move, signOut } from "@/app/actions";
+import { move } from "@/app/actions";
 import { DeskDoor } from "@/components/DeskDoor";
+import { DeskTop } from "@/components/DeskTop";
 import { Journey } from "@/components/Journey";
 import { Lines } from "@/components/Lines";
 import { Send } from "@/components/Send";
 import { atDesk } from "@/lib/desk";
 import { held, isPaid, latestOrders, paidSoFar, type Order } from "@/lib/orders";
-import { payMode } from "@/lib/pay";
+import { payMode } from "@/lib/mode";
 import { naira } from "@/lib/pieces";
 import { tracks, type Track } from "@/lib/terms";
 
@@ -29,12 +30,7 @@ export default async function DeskPage() {
   const waiting = orders.filter((o) => !isPaid(o, "today"));
   return (
     <>
-      <div className="desk-top band">
-        <h1 className="page-title">Order desk</h1>
-        <form action={signOut}>
-          <Send className="quiet">Lock the desk</Send>
-        </form>
-      </div>
+      <DeskTop title="Order desk" at="orders" />
       <div className="desk band">
         {paid.length === 0 && <p>No paid orders yet. They appear here as soon as the first payment goes through.</p>}
         {paid.map((o) => (
@@ -92,6 +88,7 @@ function DeskOrder({ order }: { order: Order }) {
         </p>
       </div>
       <Lines lines={order.lines} />
+      {order.short && <p className="need">Not enough in stock when this was paid: {order.short.join("; ")}</p>}
       {(Object.keys(tracks) as Track[]).map((track) => {
         const at = order.stage[track];
         if (at === undefined) return null;

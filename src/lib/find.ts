@@ -1,16 +1,16 @@
 import { floorOf } from "./floors";
-import { pieces, type Colour, type Piece } from "./pieces";
+import type { Colour, Piece } from "./pieces";
 
 export type Hit = { piece: Piece; colour: Colour };
 
 const words = (p: Piece) => {
   const floor = floorOf(p.floor)!;
   const shelf = floor.shelves.find((s) => s.id === p.shelf)?.name;
-  return `${p.name} ${p.detail} ${floor.name} ${shelf} ${p.for} ${p.preorder ? "pre-order preorder" : ""}`.toLowerCase();
+  return `${p.name} ${p.detail} ${p.about ?? ""} ${floor.name} ${shelf} ${p.for} ${p.preorder ? "pre-order preorder" : ""}`.toLowerCase();
 };
 
 /** Pieces matching every word, each in the colour that was asked for. */
-export function find(text: string, from: Piece[] = pieces): Hit[] {
+export function find(text: string, from: Piece[]): Hit[] {
   const asked = text.toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
   return from.flatMap((piece) => {
     const about = words(piece);
@@ -27,7 +27,7 @@ export function find(text: string, from: Piece[] = pieces): Hit[] {
 /** Colour families for the catalogue filter, each with the colours it covers. */
 export const families = [
   { id: "gold", name: "Gold", hex: "#dda840", has: ["gold", "twotone", "amber", "rose"] },
-  { id: "white-gold", name: "White gold and steel", hex: "#dfe3e8", has: ["silver", "twotone", "diamond", "steel"] },
+  { id: "white-gold", name: "White gold and steel", hex: "#dfe3e8", has: ["silver", "twotone", "diamond", "steel", "grey"] },
   { id: "red", name: "Red", hex: "#8d1230", has: ["ruby", "oxblood"] },
   { id: "green", name: "Green", hex: "#0c5a43", has: ["emerald"] },
   { id: "blue", name: "Blue", hex: "#153a80", has: ["sapphire", "steel", "blue"] },

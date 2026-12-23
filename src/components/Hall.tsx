@@ -6,6 +6,7 @@ import { floors } from "@/lib/floors";
 import type { HallView } from "@/lib/hall";
 import { Gem } from "./Gem";
 import { FloorLink } from "./Lift";
+import { usePieces } from "./Pieces";
 
 /** A walk through the store in 3D. Scrolling moves you from room to room. */
 export function Hall() {
@@ -16,6 +17,7 @@ export function Hall() {
   const [off, setOff] = useState(false);
   const [ready, setReady] = useState(false);
   const router = useRouter();
+  const pieces = usePieces();
 
   useEffect(() => {
     const el = section.current;
@@ -37,6 +39,7 @@ export function Hall() {
         if (gone) return;
         hall = buildHall({
           canvas: view,
+          pieces,
           onFloor: setAt,
           onPick: (id) => router.push(`/piece/${id}`),
           onWhite: (n) => {
@@ -69,7 +72,7 @@ export function Hall() {
       removeEventListener("scroll", scroll);
       hall?.dispose();
     };
-  }, [router]);
+  }, [router, pieces]);
 
   const go = (i: number) => {
     const el = section.current;

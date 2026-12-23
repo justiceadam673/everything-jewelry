@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { pieceOf } from "@/lib/pieces";
+import { pieceIn } from "@/lib/pieces";
 import { useStore } from "@/lib/store";
 import { PieceCard } from "./PieceCard";
+import { usePieces } from "./Pieces";
 
 export function Saved() {
-  const saved = useStore().saved.flatMap((id) => pieceOf(id) ?? []);
+  const pieces = usePieces();
+  const saved = useStore().saved.flatMap((id) => pieceIn(pieces, id) ?? []);
   if (!saved.length)
     return (
       <div className="nothing band">

@@ -3,9 +3,11 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { catalogueNow } from "@/lib/catalogue";
 import { atDesk, closeDesk, openDesk } from "@/lib/desk";
 import { closePayment, createOrder, moveOrder, orderByEmail, orderByKey, TooBusy, type Customer, type OrderLine } from "@/lib/orders";
-import { orderLink, payLink, payMode } from "@/lib/pay";
+import { orderLink, payLink } from "@/lib/pay";
+import { payMode } from "@/lib/mode";
 import type { Line } from "@/lib/store";
 import { inBag, MOST_OF_ONE, states, sums, tracks, type Track } from "@/lib/terms";
 
@@ -36,13 +38,19 @@ function readCustomer(from: Partial<Record<Field, unknown>>) {
 }
 
 /** Prices come from the catalogue here, never from the browser. */
-function readLines(bag: unknown): OrderLine[] | null {
-  if (!Array.isArray(bag) || !bag.length || bag.length > 40) return null;
-  const lines = inBag(bag.filter((l): l is Line => !!l && typeof l === "object"));
+async function readLines(bag: unknown): Promise<OrderLine[] | string> {
+  const changed = "Something in your bag has changed. Open the bag, check each piece and try again.";
+  if (!Array.isArray(bag) || !bag.length || bag.length > 40) return changed;
+  const lines = inBag(bag.filter((l): l is Line => !!l && typeof l === "object"), await catalogueNow());
   const fine = lines.every(({ line, piece }) => Number.isInteger(line.count) && line.count >= 1 && line.count <= MOST_OF_ONE && (piece.sizes ? piece.sizes.options.includes(line.size ?? "") : line.size === null));
-  if (!fine || lines.length !== bag.length) return null;
+  if (!fine || lines.length !== bag.length) return changed;
+  const gone = lines.find((l) => l.count > l.left);
+  if (gone) {
+    const which = [gone.piece.name, gone.line.size && `${gone.piece.sizes?.label} ${gone.line.size}`].filter(Boolean).join(", ");
+    return gone.left < 1 ? `${which} has just sold out. Take it out of your bag to go on.` : `There ${gone.left === 1 ? "is" : "are"} only ${gone.left} left of ${which}. Lower the number in your bag to go on.`;
+  }
   return lines.map(({ line, piece, colour }) => ({
-    piece: piece.id, name: piece.name, colour: colour.id, colourName: colour.name, img: colour.img,
+    piece: piece.id, floor: piece.floor, name: piece.name, colour: colour.id, colourName: colour.name, img: colour.img,
     size: line.size, sizeLabel: piece.sizes?.label ?? null, count: line.count, price: piece.price, preorder: !!piece.preorder,
   }));
 }
@@ -52,8 +60,14 @@ export async function placeOrder(asked: { attempt: string; bag: Line[]; seen: nu
   if (mode === "closed") return { problem: "Checkout is not open yet. Your bag is safe in this browser." };
   const { customer, fields } = readCustomer(asked?.customer ?? {});
   if (Object.keys(fields).length) return { problem: "Check the details marked in red.", fields };
-  const lines = readLines(asked.bag);
-  if (!lines) return { problem: "Something in your bag has changed. Open the bag, check each piece and try again." };
+  let lines;
+  try {
+    lines = await readLines(asked.bag);
+  } catch (e) {
+    console.error("Catalogue not read", e);
+    return { problem: "We could not check your bag, and nothing was charged. Try again in a moment." };
+  }
+  if (typeof lines === "string") return { problem: lines };
   const cost = sums(lines);
   if (cost.today !== asked.seen) return { problem: "A price has changed since you opened this page. Refresh it to see the new total." };
 
@@ -116,7 +130,8 @@ export async function signIn(_: string, form: FormData): Promise<string> {
     await new Promise((done) => setTimeout(done, 800));
     return "That passcode is not right.";
   }
-  redirect("/desk");
+  const back = text(form.get("back"), 100);
+  redirect(back.startsWith("/desk/pieces") ? back : "/desk");
 }
 export async function signOut() {
   await closeDesk();

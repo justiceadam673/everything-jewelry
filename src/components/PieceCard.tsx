@@ -4,9 +4,10 @@ import { useRef, useState, ViewTransition, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { floorOf } from "@/lib/floors";
-import { naira, type Piece } from "@/lib/pieces";
+import { leftOf, naira, soldOut, type Piece } from "@/lib/pieces";
 import { SaveButton, useAdd } from "./Bag";
 import { Pic } from "./Pic";
+import { useSampleMark } from "./Pieces";
 
 /** A piece in the catalogue: standing on its shelf, in the light of its own floor. */
 export function PieceCard({ piece, start = 0, eager }: { piece: Piece; start?: number; eager?: boolean }) {
@@ -16,6 +17,9 @@ export function PieceCard({ piece, start = 0, eager }: { piece: Piece; start?: n
   const router = useRouter();
   const colour = piece.colours[at];
   const floor = floorOf(piece.floor)!;
+  const mark = useSampleMark(piece);
+  const gone = soldOut(piece);
+  const left = leftOf(piece, colour.id);
   const href = `/piece/${piece.id}${at ? `?colour=${colour.id}` : ""}`;
   return (
     <li className="card" style={{ "--wall": floor.wall, "--deep": floor.deep, "--stone": floor.stone } as CSSProperties}>
@@ -25,7 +29,7 @@ export function PieceCard({ piece, start = 0, eager }: { piece: Piece; start?: n
             <Pic key={colour.img} img={colour.img} alt="" eager={eager} />
           </ViewTransition>
         </Link>
-        {piece.preorder && <span className="flag">Pre-order</span>}
+        {(gone || piece.preorder || mark) && <span className="flag">{gone ? "Sold out" : [mark && "Sample", piece.preorder && "Pre-order"].filter(Boolean).join(", ")}</span>}
         <SaveButton id={piece.id} name={piece.name} />
       </div>
       <h3>
@@ -46,11 +50,11 @@ export function PieceCard({ piece, start = 0, eager }: { piece: Piece; start?: n
         <button
           type="button"
           onClick={() => {
-            if (piece.sizes) router.push(href);
-            else add({ piece: piece.id, colour: colour.id, size: null }, box.current?.querySelector("img") ?? null);
+            if (piece.sizes || left < 1) router.push(href);
+            else add({ piece: piece.id, colour: colour.id, size: null }, box.current?.querySelector("img") ?? null, left);
           }}
         >
-          {piece.sizes ? "Pick a size" : piece.preorder ? "Pre-order" : "Add"}
+          {left < 1 ? "See it" : piece.sizes ? "Pick a size" : piece.preorder ? "Pre-order" : "Add"}
           <span className="sr"> {piece.name}</span>
         </button>
       </div>

@@ -8,6 +8,7 @@ import { FloorLink } from "@/components/Lift";
 import { Pic } from "@/components/Pic";
 import { Shelf } from "@/components/Shelf";
 import { Stage } from "@/components/Stage";
+import { catalogue } from "@/lib/catalogue";
 import { floorOf, floors } from "@/lib/floors";
 import { onFloor } from "@/lib/pieces";
 import { listed, trail } from "@/lib/seo";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/floor/[id]">): Pr
 export default async function FloorPage({ params }: PageProps<"/floor/[id]">) {
   const floor = floorOf((await params).id);
   if (!floor) notFound();
-  const pieces = onFloor(floor.id);
+  const pieces = onFloor(await catalogue(), floor.id);
   const near = [floors[floor.level], floors[floor.level - 2]].filter(Boolean);
   return (
     <div className="floor" data-floor={floor.id} style={{ "--wall": floor.wall, "--deep": floor.deep, "--stone": floor.stone, "--glow": floor.glow, "--on": floor.ink } as CSSProperties}>
@@ -47,6 +48,7 @@ export default async function FloorPage({ params }: PageProps<"/floor/[id]">) {
         {floor.shelves.map((s) => (
           <Shelf key={s.id} title={s.name} pieces={pieces.filter((p) => p.shelf === s.id)} href={`/catalogue?floor=${floor.id}&shelf=${s.id}`} />
         ))}
+        {!pieces.length && <p className="shelves-empty band">New pieces are on their way to this floor.</p>}
       </div>
       <Guide floor={floor.id} />
       <nav className="next-floors" aria-label="Other floors">

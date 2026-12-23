@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { floors, type Cut, type Floor } from "./floors";
-import { onFloor } from "./pieces";
+import { picSrc } from "./pics";
+import { onFloor, type Piece } from "./pieces";
 
 /** Distance between two rooms, and how far back a visitor stands to look at one. */
 const ROOM = 13;
@@ -11,7 +12,7 @@ const HALF = 6.4;
 const TALL = 5.6;
 
 export type HallView = { progress: number; dispose: () => void; setProgress: (p: number) => void; resize: () => void; setActive: (on: boolean) => void };
-type Options = { canvas: HTMLCanvasElement; onFloor: (index: number) => void; onPick: (piece: string) => void; onWhite: (amount: number) => void };
+type Options = { canvas: HTMLCanvasElement; pieces: Piece[]; onFloor: (index: number) => void; onPick: (piece: string) => void; onWhite: (amount: number) => void };
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -141,7 +142,7 @@ function archPath(half: number, spring: number, base: number) {
   return p;
 }
 
-export function buildHall({ canvas, onFloor: tellFloor, onPick, onWhite }: Options): HallView {
+export function buildHall({ canvas, pieces, onFloor: tellFloor, onPick, onWhite }: Options): HallView {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -216,12 +217,13 @@ export function buildHall({ canvas, onFloor: tellFloor, onPick, onWhite }: Optio
       });
     // Pieces, from the archway outwards so the best are seen on a phone too
     const pics: THREE.Mesh[] = [];
-    const shown = onFloor(f.id);
+    const shown = onFloor(pieces, f.id);
     const star = shown.find((p) => p.colours.some((c) => c.img === f.star));
     const line = [...shown].sort((a, b) => Number(b === star) - Number(a === star));
     const slots = columns.flatMap((x) => boards.map((_, b) => boards.length - 1 - b).flatMap((b) => [-1, 1].map((s) => ({ x: x * s, y: boards[b] }))));
     const every = [0, 1, 2, 3].flatMap((k) => line.flatMap((p) => (p.colours[k] ? [{ id: p.id, img: p.colours[k].img }] : [])));
     slots.forEach((slot, k) => {
+      if (!every.length) return; // bare shelves
       const item = every[k % every.length];
       const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, alphaTest: 0.01, toneMapped: false });
       const pic = new THREE.Mesh(picGeo, mat);
@@ -275,7 +277,7 @@ export function buildHall({ canvas, onFloor: tellFloor, onPick, onWhite }: Optio
     const flipped = mirror.children[mirror.children.length - 1] as THREE.Mesh;
     const load = () =>
       pics.forEach((p, k) =>
-        loader.load(`/pieces/small/${p.userData.img}.webp`, (t) => {
+        loader.load(picSrc(p.userData.img, "small"), (t) => {
           t.colorSpace = THREE.SRGBColorSpace;
           t.anisotropy = 4;
           const m = p.material as THREE.MeshBasicMaterial;

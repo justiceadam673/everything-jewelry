@@ -10,15 +10,19 @@ import { FloorLink } from "@/components/Lift";
 import { Pic } from "@/components/Pic";
 import { Preorder } from "@/components/Preorder";
 import { Shelf } from "@/components/Shelf";
+import { catalogue } from "@/lib/catalogue";
 import { floors } from "@/lib/floors";
 import { mixed } from "@/lib/pieces";
 import { listed, site } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  ...listed("/"),
-  title: { absolute: "Everything Jewelry | Jewelry, shoes, bags and watches" },
-  description: "Everything Jewelry is a seven-floor online store: jewelry, shoes, bags, watches, fragrance, eyewear and leather for women and men. Now showing sample pieces, with prices in naira.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const samples = (await catalogue()).some((p) => p.sample);
+  return {
+    ...listed("/"),
+    title: { absolute: "Everything Jewelry | Jewelry, shoes, bags and watches" },
+    description: `Everything Jewelry is a seven-floor online store: jewelry, shoes, bags, watches, fragrance, eyewear and leather for women and men.${samples ? " Now showing sample pieces, with prices in naira." : " Prices in naira."}`,
+  };
+}
 
 // Tells Google the store's name and logo.
 const about = {
@@ -29,7 +33,8 @@ const about = {
   ],
 };
 
-export default function Home() {
+export default async function Home() {
+  const pieces = await catalogue();
   return (
     <>
       <Facts data={about} />
@@ -69,8 +74,8 @@ export default function Home() {
         </ul>
       </section>
       <div className="shelves home-shelves">
-        <Shelf title="For her" pieces={mixed(12, (p) => p.for === "women")} href="/women" />
-        <Shelf title="For him" pieces={mixed(12, (p) => p.for === "men")} href="/men" />
+        <Shelf title="For her" pieces={mixed(pieces, 12, (p) => p.for === "women")} href="/women" />
+        <Shelf title="For him" pieces={mixed(pieces, 12, (p) => p.for === "men")} href="/men" />
       </div>
       <Preorder />
       <ImportDesk />

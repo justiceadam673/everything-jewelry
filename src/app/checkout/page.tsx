@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Checkout } from "@/components/Checkout";
-import { payMode } from "@/lib/pay";
+import { payMode } from "@/lib/mode";
 
 export const metadata: Metadata = { title: "Checkout" };
 
