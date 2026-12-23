@@ -26,3 +26,5 @@ Checkout and import quotes are not connected yet.
 ## Search engines
 
 `src/lib/seo.ts` holds the site's address and decides what search engines may list. A page is listed only if its metadata uses `listed()`. Pages for single pieces stay out of search while they are samples: set `listPieces` to `true` once `pieces.ts` holds the real catalogue. That also gives Google each piece's price and whether it is a pre-order.
+
+`public/google665b3b52854cd2ea.html` proves to Google Search Console that the site is ours. Keep it, or Google drops the verification.
