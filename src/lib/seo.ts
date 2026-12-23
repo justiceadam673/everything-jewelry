@@ -10,3 +10,10 @@ export const listed = (path: string): Metadata => ({
   robots: { index: true, follow: true },
   alternates: { canonical: path },
 });
+
+/** The trail of pages above this one, which Google can show in place of the bare address. */
+export const trail = (...steps: [name: string, path: string][]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: steps.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: new URL(path, site).href })),
+});

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Catalogue } from "@/components/Catalogue";
+import { Catalogue, CatalogueFromLink } from "@/components/Catalogue";
 import { listed } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -13,8 +13,8 @@ export default function CataloguePage() {
   return (
     <>
       <h1 className="page-title band">The catalogue</h1>
-      <Suspense fallback={<div className="catalogue-wait" />}>
-        <Catalogue />
+      <Suspense fallback={<Catalogue />}>
+        <CatalogueFromLink />
       </Suspense>
     </>
   );
