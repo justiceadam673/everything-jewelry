@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { PieceCard } from "@/components/PieceCard";
 import { Preorder } from "@/components/Preorder";
 import { pieces } from "@/lib/pieces";
+import { listed } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Pre-order" };
+export const metadata: Metadata = {
+  ...listed("/pre-order"),
+  title: "Pre-order jewelry, shoes and bags",
+  description: "How pre-orders work at Everything Jewelry: a deposit holds your piece, and the balance is due when it arrives.",
+};
 
 export default function PreorderPage() {
   return (
