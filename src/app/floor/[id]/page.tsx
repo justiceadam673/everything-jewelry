@@ -8,13 +8,16 @@ import { Shelf } from "@/components/Shelf";
 import { Stage } from "@/components/Stage";
 import { floorOf, floors } from "@/lib/floors";
 import { onFloor } from "@/lib/pieces";
+import { listed } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => floors.map((f) => ({ id: f.id }));
 
 export async function generateMetadata({ params }: PageProps<"/floor/[id]">): Promise<Metadata> {
   const floor = floorOf((await params).id);
-  return { title: floor?.name, description: floor?.line };
+  if (!floor) return {};
+  const shelves = floor.shelves.map((s) => s.name.toLowerCase()).join(", ");
+  return { ...listed(`/floor/${floor.id}`), title: `${floor.name} for women and men`, description: `${floor.line} On this floor: ${shelves}.` };
 }
 
 export default async function FloorPage({ params }: PageProps<"/floor/[id]">) {

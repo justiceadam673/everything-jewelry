@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { ImportDesk } from "@/components/ImportDesk";
 import { Shelf } from "@/components/Shelf";
 import { mixed } from "@/lib/pieces";
+import { listed } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Imports" };
+export const metadata: Metadata = {
+  ...listed("/imports"),
+  title: "Import from Alibaba, 1688, AliExpress and Temu",
+  description: "Found a piece on Alibaba, 1688, AliExpress, Temu, Jumia or a Shopify store? See how importing it through Everything Jewelry will work.",
+};
 
 export default function ImportsPage() {
   return (

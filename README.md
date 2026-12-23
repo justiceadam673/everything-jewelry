@@ -20,4 +20,8 @@ Then open http://localhost:3000.
 
 To add a piece, add a line in `pieces.ts` and its two pictures. Pictures are square, with a clear background and the piece standing 10% up from the bottom edge.
 
-Checkout and import quotes are not connected yet, and the site asks search engines not to list it until launch (`robots` in `src/app/layout.tsx`).
+Checkout and import quotes are not connected yet.
+
+## Search engines
+
+`src/lib/seo.ts` holds the site's address and decides what search engines may list. A page is listed only if its metadata uses `listed()`. Pages for single pieces stay out of search while they are samples: set `listPieces` to `true` once `pieces.ts` holds the real catalogue.

@@ -4,16 +4,18 @@ import { BagProvider } from "@/components/Bag";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LiftProvider } from "@/components/Lift";
+import { site } from "@/lib/seo";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin", "latin-ext"] });
 const marcellus = Marcellus({ variable: "--font-marcellus", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
   title: { default: "Everything Jewelry", template: "%s | Everything Jewelry" },
   description: "Seven floors of jewelry, shoes, bags, watches, fragrance, eyewear and leather for women and men. Buy, pre-order, or import the piece you found.",
-  // The catalogue still holds sample pieces and prices, so keep it out of search until launch.
-  robots: { index: false, follow: false },
+  // Pages stay out of search unless they opt in with listed() from lib/seo.
+  robots: { index: false, follow: true },
 };
 
 export const viewport: Viewport = { themeColor: "#F3F7F9" };
